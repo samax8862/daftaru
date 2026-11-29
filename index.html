@@ -69,6 +69,7 @@ nav button{min-width:0;font-size:12px}
 .chips{display:flex;gap:6px}.chips button{flex:1;padding:10px}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 #lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 #lock .panel{border-radius:24px;max-width:360px;text-align:center}#pin{text-align:center;font-size:28px;letter-spacing:.4em}
+.rrow{display:flex;justify-content:space-between;gap:8px}
 </style>
 <main dir="rtl" lang="ar">
 <aside>
@@ -188,6 +189,21 @@ function budgetCard(box,spent){
   box.append(card)
 }
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
+// تقرير الشهر الحالي ومقارنته بالشهر السابق
+function reportCard(box,exp){
+  const now=month(Date.now()),inc=sum(data.income.filter(x=>month(x.at)===now)),out=sum(exp);
+  const prev=sum(data.expenses.filter(x=>month(x.at)===now-1));
+  const card=el('div',null,'budget');
+  const row=(label,value,cls)=>{const r=el('div',null,'rrow');r.append(el('span',label),el('b',value,cls));card.append(r)};
+  card.append(el('b','📊 تقرير هذا الشهر'));
+  row('الوارد',money(inc),'good');row('المصاريف',money(out),'bad');
+  row(inc>=out?'الفرق (زايد)':'الفرق (ناقص)',money(Math.abs(inc-out)),inc>=out?'good':'bad');
+  const by={};exp.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  if(top)row('أكثر شي صرفت على',top[0]+' · '+money(top[1]));
+  if(prev)card.append(el('span',out===prev?'صرفت نفس الشهر الفات.':'صرفت '+(out>prev?'أكثر':'أقل')+' من الشهر الفات بـ '+money(Math.abs(out-prev))));
+  box.append(card)
+}
 function render(){
   const open=data.debts.filter(d=>!d.done),exp=data.expenses.filter(e=>month(e.at)===month(Date.now()));
   const cashDebts=open.filter(d=>d.wallet!=='no');
@@ -212,6 +228,7 @@ function render(){
   [...KINDS,...SHARED].forEach(k=>$('f-'+k).hidden=k!==tab);
   $('add').hidden=readOnly();
   const cats=$('cats');cats.replaceChildren();
+  if(tab==='income')reportCard(cats,exp);
   if(tab==='expenses')budgetCard(cats,sum(exp));
   if(tab==='expenses'&&exp.length){
     const by={};exp.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
