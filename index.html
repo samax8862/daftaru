@@ -208,12 +208,13 @@ function waLink(x){let n=digits(x.phone||'').replace(/[^0-9+]/g,'').replace(/^\+
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 function salaryCard(box){
   const set=data.settings.find(x=>x.id==='salary'),amount=+set?.amount||0,card=el('div',null,'budget');
-  const got=data.income.some(x=>x.cat==='راتب'&&month(x.at)===month(Date.now()));
+  const recs=data.income.filter(x=>x.cat==='راتب'&&month(x.at)===month(Date.now())),got=recs.length>0;
   card.append(el('b','🔁 الراتب'+(amount?': '+money(amount):'')));
   if(salaryOpen){const i=el('input');i.id='salary';i.inputMode='numeric';i.placeholder='مبلغ راتبك بالدينار';i.setAttribute('aria-label','مبلغ الراتب');i.value=salaryValue;i.oninput=()=>salaryValue=i.value;
     const ok=el('button','احفظ الراتب','primary');ok.onclick=async()=>{const n=Number(digits(salaryValue));if(!(n>0&&isFinite(n))){say('اكتب المبلغ بالأرقام، مثل 650000.');return}salaryOpen=false;say('');await save('settings',{id:'salary',amount:n,at:Date.now()});render()};card.append(i,ok)}
   else{
-    if(got)card.append(el('span','راتب هذا الشهر مسجل ✅','good'));
+    if(got){card.append(el('span','الراتب المسجل هذا الشهر: '+money(sum(recs))+' ✅','good'));
+      if(amount&&recs.length===1&&recs[0].amount!==amount){const fix=el('button','صحّح المسجل إلى '+money(amount),'primary');fix.onclick=async()=>{fix.disabled=true;if(await save('income',{...recs[0],amount,cur:'iqd',usd:0,rate:0}))say('انصلح الراتب والرصيد.')};card.append(fix)}}
     else if(amount){const b=el('button','استلمت الراتب','primary');b.onclick=async()=>{b.disabled=true;if(await save('income',{id:'salary-'+monthKey(),amount,cat:'راتب',note:'',at:Date.now(),done:false})){party();say('انضاف راتبك للرصيد.')}};card.append(b)}
     const c=el('button',amount?'غيّر مبلغ الراتب':'حدد مبلغ الراتب');c.onclick=()=>{salaryOpen=true;salaryValue=amount?String(amount):'';render()};card.append(c)}
   box.append(card)
