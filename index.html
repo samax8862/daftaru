@@ -101,7 +101,6 @@ main{padding-bottom:180px}.content{gap:14px}#gear{font-size:22px;padding:8px 12p
 <input id="q" type="search" placeholder="ابحث بالاسم أو الملاحظة" aria-label="بحث">
 <ul id="list"></ul>
 <button id="export" hidden></button>
-<input id="file" type="file" accept=".json,application/json" hidden>
 </div>
 <button id="add" class="primary" aria-label="إضافة">+</button>
 <div id="lock" hidden><form id="pinform" class="panel" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
@@ -124,9 +123,6 @@ main{padding-bottom:180px}.content{gap:14px}#gear{font-size:22px;padding:8px 12p
 <hr>
 <button id="theme" type="button"></button>
 <button id="lockBtn" type="button"></button>
-<small>بياناتك محفوظة بهذا التلفون فقط. خذ نسخة احتياطية كل فترة.</small>
-<button id="backup" type="button">⬇️ نزّل نسخة احتياطية</button>
-<button id="restore" type="button">⬆️ استرجع نسخة احتياطية</button>
 </div></div>
 <div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="إضافة سجل">
 <button id="close" type="button">إغلاق</button>
@@ -512,22 +508,10 @@ $('pinCancel').onclick=hideLock;
 $('lockBtn').onclick=()=>showLock(savedPin()?'off':'set');
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&savedPin()){sheet(false);stopEdit();showLock('open')}});
 lockLabel();if(savedPin())showLock('open');
-function backupSetup(){
-  $('backup').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='daftari-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-  let armedFile=false;
-  $('restore').onclick=()=>{if(!armedFile){armedFile=true;$('restore').textContent='⚠️ راح تنمسح البيانات الحالية. اضغط مرة ثانية';return}armedFile=false;$('restore').textContent='⬆️ استرجع نسخة احتياطية';$('file').click()};
-  $('file').onchange=async()=>{try{const j=JSON.parse(await $('file').files[0].text());
-    if(!ALL.some(k=>Array.isArray(j[k]))||!ALL.every(k=>j[k]===undefined||(Array.isArray(j[k])&&j[k].every(x=>x&&typeof x==='object'&&x.id))))throw 0;
-    localStorage.setItem('daftari',JSON.stringify(j));location.reload()}catch(e){say('هذا الملف مو نسخة احتياطية صالحة.')}$('file').value=''};
-}
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-function setTheme(t){if(t)document.documentElement.dataset.theme=t;$('theme').textContent=isDark()?'☀️ فاتح':'🌙 ليلي'}
-$('theme').onclick=()=>{const t=isDark()?'light':'dark';setTheme(t);try{localStorage.setItem('daftari-theme',t)}catch(e){}};
-try{setTheme(localStorage.getItem('daftari-theme'))}catch(e){setTheme()}
 async function start(){
   render();
   const c=window.claude;
-  if(!c?.use){store=localStore();backupSetup();navigator.storage?.persist?.().catch(()=>{});return}
+  if(!c?.use){store=localStore();navigator.storage?.persist?.().catch(()=>{});return}
   c.use('desktop').then(async d=>{
     desk=d;if(!d)return;
     d.app?.dock?.setIcon(icon()).catch(()=>{});
