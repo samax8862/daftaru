@@ -79,6 +79,11 @@ main{padding-bottom:180px}.content{gap:14px}#gear{font-size:22px;padding:8px 12p
 #add{position:static;width:100%;height:auto;border-radius:16px;font-size:17px;line-height:1.5;padding:12px;box-shadow:none}
 main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.closed>.wa{display:none}li.closed::after{display:none}
 #hint{text-align:center}
+#subs>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool{display:grid;gap:12px;background:var(--paper);padding:16px;border-radius:18px}.tool label{display:grid;gap:4px;font-weight:700}.tool input{width:100%}.tool>b{font-size:20px}
+.tool hr{width:100%;border:0;border-top:1px solid var(--line)}#pList{display:grid;gap:8px}
+#cOut{display:block;font-size:30px;font-weight:800;text-align:right;overflow-wrap:anywhere;background:var(--bg);border-radius:14px;padding:10px 14px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pad button{font-size:22px;padding:10px}.pad [data-k=C],.pad [data-k="="]{grid-column:span 2}
 </style>
 <main dir="rtl" lang="ar">
 <aside>
@@ -98,11 +103,34 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 <p class="note" id="privacy" hidden></p>
 <select id="who" hidden aria-label="دفتر منو"></select>
 <p id="status" role="status">جاري تحميل بياناتك…</p>
-<div id="subs" hidden><div><button data-sub="shop">🛒 المشتريات</button><button data-sub="bills">💡 الفواتير</button><button data-sub="events">🎂 المناسبات</button></div><p class="note">قوائم البيت. محفوظة بهذا التلفون.</p></div>
+<div id="subs" hidden><div><button data-sub="shop">🛒 المشتريات</button><button data-sub="bills">💡 الفواتير</button><button data-sub="events">🎂 المناسبات</button><button data-sub="gen">⚡ المولدة</button><button data-sub="petrol">⛽ البانزين</button><button data-sub="calc">🧮 الحاسبة</button></div><p class="note">قوائم البيت. محفوظة بهذا التلفون.</p></div>
 <div id="msubs" class="chips" hidden><button data-money="expenses">المصاريف</button><button data-money="installments">🧾 الأقساط</button></div>
 <div id="cats"></div>
 <button id="add" class="primary">➕ إضافة</button>
 <input id="q" type="search" placeholder="ابحث بالاسم أو الملاحظة" aria-label="بحث">
+<section id="t-gen" class="tool" hidden>
+<label>عدد الأمبيرات<input id="gAmps" inputmode="decimal" placeholder="مثلاً 5"></label>
+<label>سعر الأمبير بالدينار<input id="gPrice" inputmode="numeric"></label>
+<b id="gTotal" aria-live="polite"></b>
+<button id="gPay" type="button" class="primary"></button>
+</section>
+<section id="t-petrol" class="tool" hidden>
+<label>كم لتر؟<input id="pLiters" inputmode="decimal"></label>
+<label>سعر اللتر بالدينار<input id="pPrice" inputmode="numeric"></label>
+<b id="pTotal" aria-live="polite"></b>
+<button id="pAdd" type="button" class="primary">سجّل التعبئة</button>
+<span id="pMonth"></span>
+<div id="pList"></div>
+</section>
+<section id="t-calc" class="tool" hidden>
+<output id="cOut" dir="ltr">0</output>
+<div class="pad" dir="ltr"><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="÷">÷</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="×">×</button><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="−">−</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="⌫">⌫</button><button type="button" data-k="+">+</button><button type="button" data-k="C">مسح</button><button type="button" data-k="=" class="primary">=</button></div>
+<hr>
+<b>💵 تحويل العملة</b>
+<label>سعر الـ100 دولار بالدينار<input id="xRate" inputmode="numeric"></label>
+<label>دولار<input id="xUsd" inputmode="decimal"></label>
+<label>دينار<input id="xIqd" inputmode="numeric"></label>
+</section>
 <p id="hint" class="note" hidden>اضغط على أي سجل حتى تطلع خياراته.</p>
 <ul id="list"></ul>
 <button id="export" hidden></button>
@@ -151,7 +179,7 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </form>
 <form id="f-expenses" data-kind="expenses" hidden>
 <input id="eAmt" name="amount" inputmode="numeric" placeholder="المبلغ بالدينار" required>
-<select id="eCat" name="cat"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>تسوق</option><option>صحة</option><option>أقساط</option><option>ديون</option><option>أخرى</option></select>
+<select id="eCat" name="cat"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>تسوق</option><option>صحة</option><option>أقساط</option><option>ديون</option><option>بانزين</option><option>أخرى</option></select>
 <input class="wide" id="eNote" name="note" placeholder="على شنو صرفت؟ (اختياري)" maxlength="200">
 <select class="wide" name="cur" aria-label="العملة"><option value="iqd">دينار عراقي</option><option value="usd">دولار $</option></select>
 <input class="wide" name="rate" inputmode="numeric" placeholder="سعر الـ100 دولار بالدينار" aria-label="سعر 100 دولار بالدينار" hidden>
@@ -189,7 +217,7 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </main>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED];
+const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED],TOOLS=['gen','petrol','calc'];
 const data=Object.fromEntries(ALL.map(k=>[k,[]]));
 let tab='income',store=null,desk=null,armed=null,ready=false,editing=null,paying=null,payValue='',viewing=null,homeTab='shop',budgetOpen=false,budgetValue='',openId=null,reportOpen=false,sharedReady=false;
 const money=n=>Math.round(n).toLocaleString('en-US')+' د.ع';
@@ -288,6 +316,54 @@ function foldable(li,x){
   li.onclick=e=>{if(!e.target.closest('button,input,a'))toggle()};
   li.onkeydown=e=>{if(e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}}
 }
+// المولدة والبانزين والحاسبة
+const num=id=>{const n=Number(digits($(id).value).replace('٫','.'));return n>0&&isFinite(n)?n:0};
+const setting=id=>data.settings.find(x=>x.id===id)||{};
+const fill=(id,v)=>{const i=$(id);if(!i.value&&v&&document.activeElement!==i)i.value=v};
+let gArmed=false,pArmed=null;
+function renderTool(){
+  if(tab==='gen'){
+    fill('gAmps',setting('gen').amps);fill('gPrice',setting('gen').price);
+    const paid=data.expenses.find(x=>x.id==='gen-'+monthKey()),total=Math.round(num('gAmps')*num('gPrice'));
+    $('gTotal').textContent=paid?'مولدة هذا الشهر مدفوعة: '+money(paid.amount)+' ✅':'المبلغ: '+money(total);
+    $('gPay').textContent=paid?(gArmed?'أكيد ترجعها؟':'رجّع الدفع'):'دفعت المولدة';
+  }
+  if(tab==='petrol'){
+    fill('pPrice',setting('petrol').price);
+    $('pTotal').textContent='المبلغ: '+money(num('pLiters')*num('pPrice'));
+    const all=data.expenses.filter(x=>x.cat==='بانزين').sort((a,b)=>b.at-a.at),now=all.filter(x=>month(x.at)===month(Date.now()));
+    $('pMonth').textContent='بانزين هذا الشهر: '+money(sum(now))+' · '+(+now.reduce((t,x)=>t+(x.liters||0),0).toFixed(2))+' لتر';
+    $('pList').replaceChildren(...all.slice(0,5).map(x=>{const r=el('div',null,'rrow'),d=el('button',pArmed===x.id?'أكيد؟':'حذف');d.type='button';
+      d.onclick=()=>{if(pArmed===x.id){pArmed=null;remove('expenses',x.id)}else{pArmed=x.id;render()}};
+      r.append(el('span',new Date(x.at).toLocaleDateString('ar-IQ')+' · '+money(x.amount)),d);return r}));
+  }
+  if(tab==='calc')fill('xRate',savedRate());
+}
+['gAmps','gPrice','pLiters','pPrice'].forEach(id=>$(id).oninput=()=>{gArmed=false;render()});
+$('gPay').onclick=async()=>{const id='gen-'+monthKey();
+  if(data.expenses.some(x=>x.id===id)){if(!gArmed){gArmed=true;render();return}gArmed=false;await remove('expenses',id);return}
+  const amps=num('gAmps'),price=num('gPrice'),amount=Math.round(amps*price);if(!amount){say('اكتب عدد الأمبيرات وسعر الأمبير.');return}
+  await save('settings',{id:'gen',amps,price,at:Date.now()});
+  if(await save('expenses',{id,amount,cat:'فواتير',note:'المولدة '+amps+' أمبير',at:Date.now(),done:false}))say('انكص '+money(amount)+' من رصيدك.')};
+$('pAdd').onclick=async()=>{const liters=num('pLiters'),price=num('pPrice'),amount=Math.round(liters*price);
+  if(!amount){say('اكتب عدد اللترات وسعر اللتر.');return}
+  $('pLiters').value='';await save('settings',{id:'petrol',price,at:Date.now()});
+  if(await save('expenses',{id:'petrol-'+Date.now().toString(36),amount,liters,cat:'بانزين',note:liters+' لتر',at:Date.now(),done:false}))say('انسجلت التعبئة وانكص '+money(amount)+'.')};
+// حاسبة بدون eval
+function calc(t){const n=t.match(/\d+(\.\d*)?|\.\d+|[+−×÷]/g)||[];let total=0,term=null,sign=1,op=null;
+  for(const k of n){if('+−'.includes(k)){if(term===null){if(k==='−')sign=-sign;continue}if(op)return NaN;total+=sign*term;term=null;sign=k==='−'?-1:1}
+    else if('×÷'.includes(k)){if(term===null||op)return NaN;op=k}
+    else{const v=Number(k);if(op){term=op==='×'?term*v:term/v;op=null}else term=v}}
+  return term===null||op?NaN:total+sign*term}
+let expr='',fresh=false;
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(k==='C')expr='';else if(k==='⌫')expr=expr.slice(0,-1);
+  else if(k==='='){const v=calc(expr);if(!isFinite(v)){say('العملية مو كاملة أو بيها قسمة على صفر.');return}expr=String(+v.toFixed(6)).replace('-','−');fresh=true;$('cOut').textContent=expr;return}
+  else{if(fresh&&/[\d.]/.test(k))expr='';if(k==='.'&&/\.\d*$/.test(expr))return;if(expr.length<40)expr+=k}
+  fresh=false;$('cOut').textContent=expr||'0'});
+function convert(from){const rate=num('xRate');if(from!=='xIqd'){$('xIqd').value=rate&&num('xUsd')?Math.round(num('xUsd')*rate/100):''}else $('xUsd').value=rate&&num('xIqd')?+(num('xIqd')*100/rate).toFixed(2):''}
+$('xRate').oninput=()=>convert('xUsd');$('xUsd').oninput=()=>convert('xUsd');$('xIqd').oninput=()=>convert('xIqd');
+$('xRate').onchange=()=>{const r=num('xRate');if(r)save('settings',{id:'rate',amount:r,at:Date.now()})};
 function render(){
   const open=data.debts.filter(d=>!d.done),exp=data.expenses.filter(e=>month(e.at)===month(Date.now()));
   const cashDebts=open.filter(d=>d.wallet!=='no');
@@ -303,7 +379,7 @@ function render(){
   $('sExp').textContent=money(sum(exp));
   $('sTask').textContent=data.tasks.filter(t=>!t.done).length;
   document.querySelector('main').dataset.tab=tab;
-  const home=SHARED.includes(tab);
+  const tool=TOOLS.includes(tab),home=SHARED.includes(tab)||tool;
   document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab||(home&&b.dataset.tab==='home')||(tab==='installments'&&b.dataset.tab==='expenses')));
   document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===tab));
   $('subs').hidden=!home;
@@ -324,6 +400,9 @@ function render(){
     const max=Math.max(...Object.values(by));
     Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{const r=el('div',null,'bar'),w=el('div'),i=el('i');i.style.width=v/max*100+'%';w.append(i);r.append(el('span',c),w,el('span',money(v)));cats.append(r)});
   }
+  TOOLS.forEach(t=>$('t-'+t).hidden=t!==tab);
+  $('list').hidden=tool;
+  if(tool){$('add').hidden=$('q').hidden=$('hint').hidden=true;renderTool();return}
   const list=$('list');list.replaceChildren();
   $('hint').hidden=!data[tab].length||readOnly();
   const q=$('q').value.trim().toLowerCase();
