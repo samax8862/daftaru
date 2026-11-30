@@ -90,10 +90,19 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles button{padding:22px 8px;border-radius:18px}.tool select,.tool textarea{width:100%}
 .mlist .wa{display:block}.tool a.wa{flex:none}
 .cbar{display:grid;gap:4px;font-size:14px}.ctrack{background:var(--bg);border-radius:6px}.ctrack i{display:block;height:12px;border-radius:6px;background:var(--accent)}
+body{font-size:17px}button,input,select{min-height:48px}li button,#subs button{min-height:44px}small,li small,.note{font-size:14px}
+.brand{display:flex;gap:10px;align-items:center}.brand img{border-radius:12px}.brand h1{line-height:1.2}.brand small{color:var(--muted)}
+#gear{display:grid;place-items:center;width:48px;padding:0}#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sum,.tool,li,.budget,#cats{border-radius:14px}button,input,select{border-radius:10px}
+#moreBody h3{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.group{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.group button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:54px;text-align:start}
+.group button:last-child{border-bottom:0}.group button::after{content:"‹";color:var(--muted);font-size:22px}
+#subs>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 <main dir="rtl" lang="ar">
 <aside>
-<header><div><h1>دفتري</h1></div><span class="hbtns"><button id="moreBtn" type="button">✨ المزيد</button><button id="gear" type="button" aria-label="الإعدادات">⚙️</button></span><button id="install" hidden>ثبّت على الكمبيوتر</button></header>
+<header><div><div class="brand"><img src="icon-192.png" alt="" width="44" height="44"><div><h1>دفتري</h1><small>إدارة المال والبيت</small></div></div></div><span class="hbtns"><button id="moreBtn" type="button">المزيد</button><button id="gear" type="button" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg></button></span><button id="install" hidden>ثبّت على الكمبيوتر</button></header>
 <nav role="tablist">
 <button role="tab" data-tab="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14M3 3h18v18H3z"/></svg>فلوسي</button><button role="tab" data-tab="debts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>الديون</button><button role="tab" data-tab="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg>المصاريف</button><button role="tab" data-tab="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>المهام</button><button role="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>البيت</button>
 </nav>
@@ -109,10 +118,10 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 <p class="note" id="privacy" hidden></p>
 <select id="who" hidden aria-label="دفتر منو"></select>
 <p id="status" role="status">جاري تحميل بياناتك…</p>
-<div id="subs" hidden><div><button data-sub="shop">🛒 المشتريات</button><button data-sub="bills">💡 الفواتير</button><button data-sub="events">🎂 المناسبات</button><button data-sub="gen">⚡ المولدة</button><button data-sub="petrol">⛽ البانزين</button><button data-sub="calc">🧮 الحاسبة</button></div><p class="note">قوائم البيت. محفوظة بهذا التلفون.</p></div>
-<div id="msubs" class="chips" hidden><button data-money="expenses">المصاريف</button><button data-money="installments">🧾 الأقساط</button></div>
+<div id="subs" hidden><div><button data-sub="shop">المشتريات</button><button data-sub="bills">الفواتير</button><button data-sub="events">المناسبات</button><button data-sub="gen">المولدة</button><button data-sub="petrol">البانزين</button><button data-sub="calc">الحاسبة</button></div><p class="note">قوائم البيت. محفوظة بهذا التلفون.</p></div>
+<div id="msubs" class="chips" hidden><button data-money="expenses">المصاريف</button><button data-money="installments">الأقساط</button></div>
 <div id="cats"></div>
-<button id="add" class="primary">➕ إضافة</button>
+<button id="add" class="primary">إضافة</button>
 <input id="q" type="search" placeholder="ابحث بالاسم أو الملاحظة" aria-label="بحث">
 <section id="t-gen" class="tool" hidden>
 <label>عدد الأمبيرات<input id="gAmps" inputmode="decimal" placeholder="مثلاً 5"></label>
@@ -132,10 +141,16 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 <output id="cOut" dir="ltr">0</output>
 <div class="pad" dir="ltr"><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="÷">÷</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="×">×</button><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="−">−</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" data-k="⌫">⌫</button><button type="button" data-k="+">+</button><button type="button" data-k="C">مسح</button><button type="button" data-k="=" class="primary">=</button></div>
 <hr>
-<b>💵 تحويل العملة</b>
+<b>تحويل العملة</b>
 <label>سعر الـ100 دولار بالدينار<input id="xRate" inputmode="numeric"></label>
 <label>دولار<input id="xUsd" inputmode="decimal"></label>
 <label>دينار<input id="xIqd" inputmode="numeric"></label>
+<hr>
+<b>حاسبة الذهب</b>
+<label>الوزن بالمثقال<input id="gdW" inputmode="decimal"></label>
+<label>سعر المثقال بالدينار<input id="gdP" inputmode="numeric"></label>
+<label>أجور الصياغة للكل (اختياري)<input id="gdF" inputmode="numeric"></label>
+<b id="gdOut" aria-live="polite">اكتب الوزن والسعر</b>
 </section>
 <p id="hint" class="note" hidden>اضغط على أي سجل حتى تطلع خياراته.</p>
 <ul id="list"></ul>
@@ -150,12 +165,12 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </form></div>
 <div id="settings" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="الإعدادات">
 <button id="sClose" type="button">إغلاق</button>
-<h2>⚙️ الإعدادات</h2>
+<h2>الإعدادات</h2>
 <label>مبلغ الراتب بالدينار<input id="sSalary" inputmode="numeric" placeholder="مثلاً 1300000"></label>
 <b>ديون تنكص من الراتب</b>
 <small>اكتب يم كل دين شكد ينكص كل شهر. اتركه فارغ إذا ما تريده ينكص.</small>
 <div id="sDebts"></div>
-<button id="sAddDebt" type="button">➕ أضف دين مطلوب مني</button>
+<button id="sAddDebt" type="button">أضف دين مطلوب مني</button>
 <label>سعر الـ100 دولار بالدينار<input id="sRate" inputmode="numeric"></label>
 <button id="sSave" type="button" class="primary">احفظ</button>
 <hr>
@@ -245,7 +260,7 @@ function daysLeft(x){const now=new Date(),today=new Date(now.getFullYear(),now.g
 function budgetCard(box,spent){
   const limit=+data.settings.find(x=>x.id==='budget')?.amount||0,card=el('div',null,'budget');
   if(limit){const pct=spent/limit*100,w=el('div',null,'track'),i=el('i');i.style.width=Math.min(pct,100)+'%';if(pct>=80)i.className='warn';w.append(i);
-    card.append(el('b','ميزانية الشهر: '+money(limit)),w,el('span',spent>limit?'⚠️ تجاوزت الميزانية بـ '+money(spent-limit):(pct>=80?'⚠️ قربت تخلص! ':'')+'الباقي '+money(limit-spent),spent>limit?'bad':''))}
+    card.append(el('b','ميزانية الشهر: '+money(limit)),w,el('span',spent>limit?'تجاوزت الميزانية بـ '+money(spent-limit):(pct>=80?'قربت تخلص! ':'')+'الباقي '+money(limit-spent),spent>limit?'bad':''))}
   else card.append(el('span','ما محدد ميزانية لهذا الشهر.'));
   if(!viewing){
     if(budgetOpen){const i=el('input');i.id='budget';i.inputMode='numeric';i.placeholder='مبلغ الميزانية بالدينار';i.value=budgetValue;i.oninput=()=>budgetValue=i.value;
@@ -261,7 +276,7 @@ function syncCur(f){const c=f.querySelector('[name=cur]');if(!c)return;const usd
   r.hidden=!usd;if(usd&&!r.value&&savedRate())r.value=savedRate();
   f.querySelector('[name=amount]').placeholder=usd?'المبلغ بالدولار':'المبلغ بالدينار'}
 function waLink(x){let n=digits(x.phone||'').replace(/[^0-9+]/g,'').replace(/^\+|^00/,'');if(/^07\d{9}$/.test(n))n='964'+n.slice(1);
-  const text='هلا '+x.name+'، شلونك؟ تذكير بسيط بالمبلغ الباقي: '+(isUsd(x)?x.usd+' $':money(x.amount))+'. شكراً إلك 🌷';
+  const text='هلا '+x.name+'، شلونك؟ تذكير بسيط بالمبلغ الباقي: '+(isUsd(x)?x.usd+' $':money(x.amount))+'. شكراً إلك ';
   return 'https://wa.me/'+(/^\d{10,15}$/.test(n)?n:'')+'?text='+encodeURIComponent(text)}
 const sum=a=>a.reduce((s,x)=>s+(+x.amount||0),0);
 // الديون اللي تنكص من الراتب وما انكصت هذا الشهر
@@ -283,7 +298,7 @@ function salaryCard(box){
   const debts=salaryDebts(),cut=debts.reduce((t,x)=>t+Math.min(x.fromSalary,x.amount),0);
   const base=got?sum(recs):amount;
   const row=(label,value,cls)=>{const r=el('div',null,'rrow');r.append(el('span',label),el('b',value,cls));card.append(r)};
-  card.append(el('b',got?'راتب هذا الشهر: '+money(sum(recs))+' ✅':'🔁 الراتب'+(amount?': '+money(amount):'')));
+  card.append(el('b',got?'راتب هذا الشهر: '+money(sum(recs))+' ':'الراتب'+(amount?': '+money(amount):'')));
   if(debts.length){card.append(el('span','ديون تنكص من الراتب:'));debts.forEach(x=>row(x.name,money(Math.min(x.fromSalary,x.amount)),'bad'));
     if(base)row(base>=cut?'يبقالك من الراتب':'الراتب ما يكفي، ينقصك',money(Math.abs(base-cut)),base>=cut?'good':'bad')}
   const act=(label,fn)=>{const b=el('button',label,'primary');b.onclick=async()=>{b.disabled=true;await fn();b.disabled=false};card.append(b)};
@@ -292,7 +307,7 @@ function salaryCard(box){
     if(debts.length)act('سدد ديون الراتب هسه',async()=>{const t=await payFromSalary();if(t){party();say('تسدد '+money(t)+' من ديونك.')}})
   }else if(amount)act('استلمت الراتب',async()=>{if(!await save('income',{id:'salary-'+monthKey(),amount,cat:'راتب',note:'',at:Date.now(),done:false}))return;
       const t=await payFromSalary();party();say(t?'انضاف راتبك وتسدد '+money(t)+' من ديونك.':'انضاف راتبك للرصيد.')});
-  if(!amount){const c=el('button','⚙️ حدد راتبك');c.onclick=openSettings;card.append(c)}
+  if(!amount){const c=el('button','حدد راتبك');c.onclick=openSettings;card.append(c)}
   box.append(card)
 }
 function openSettings(){
@@ -311,7 +326,7 @@ function reportCard(box,exp){
   const prev=sum(data.expenses.filter(x=>month(x.at)===now-1));
   const card=el('details',null,'budget');card.open=reportOpen;card.ontoggle=()=>reportOpen=card.open;
   const row=(label,value,cls)=>{const r=el('div',null,'rrow');r.append(el('span',label),el('b',value,cls));card.append(r)};
-  card.append(el('summary','📊 تقرير هذا الشهر'));
+  card.append(el('summary','تقرير هذا الشهر'));
   row('الوارد',money(inc),'good');row('المصاريف',money(out),'bad');
   row(inc>=out?'الفرق (زايد)':'الفرق (ناقص)',money(Math.abs(inc-out)),inc>=out?'good':'bad');
   const by={};exp.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.amount);
@@ -328,25 +343,24 @@ function foldable(li,x){
 }
 // قسم المزيد: كل صفحة إلها حقول وقائمة
 const PAGES={
-  months:['📅 سجل الأشهر'],
-  notes:['📝 ملاحظات',{kind:'notes',fields:[['name','اكتب ملاحظتك']]}],
-  kids:['👨‍👩‍👧 مصروف الأولاد',{cat:'الأولاد',fields:[['who','اسم الولد'],['amount','المبلغ بالدينار']]}],
-  sadaqa:['🤲 الصدقة',{cat:'صدقة',fields:[['amount','المبلغ بالدينار'],['who','ملاحظة (اختياري)',1]]}],
-  car:['🚗 سيارتي',{cat:'السيارة',fields:[['who','شنو سويت؟ دهن، تصليح…'],['amount','المبلغ بالدينار'],['next','موعد التبديل الجاي (اختياري)',1,'date']]}],
-  school:['📚 المدرسة',{cat:'المدرسة',fields:[['who','قسط، قرطاسية…'],['amount','المبلغ بالدينار']]}],
-  eid:['🎁 العيديات',{cat:'عيدية',fields:[['who','اسم الشخص'],['amount','المبلغ بالدينار'],['way','',0,['انطيت','استلمت']]]}],
-  meds:['💊 الأدوية',{kind:'meds',fields:[['name','اسم الدوا'],['time','الوقت',0,'time']],info:'المواعيد تبين هنا فقط، وما يرن التلفون.'}],
-  fx:['💵 سعر الدولار',{draw:drawFx}],
-  gold:['🪙 حاسبة الذهب'],
-  health:['🏥 الملف الصحي',{kind:'health',fields:[['name','اسم الفرد'],['blood','',0,['فصيلة الدم: ما أعرف','A+','A-','B+','B-','AB+','AB-','O+','O-']],['visit','موعد الطبيب (اختياري)',1,'date'],['note','ملاحظة (اختياري)',1]],info:'محفوظ بهذا التلفون فقط. المواعيد تبين هنا، وما يرن التلفون.',draw:drawHealth}],
-  warranty:['🧾 الضمانات',{kind:'warranty',fields:[['name','اسم الجهاز'],['bought','تاريخ الشراء',1,'date'],['end','تاريخ انتهاء الضمان',0,'date']],draw:drawWarranty}],
-  occasions:['🌙 رمضان والعيد',{draw:drawOccasions}],
-  chart:['📊 رسم المصاريف',{draw:drawChart}],
-  remind:['💬 تذكير الديون',{draw:drawRemind}],
-  search:['🔍 بحث عام',{search:true,draw:drawSearch}],
-  utils:['💧 المي والكهرباء',{cat:'مي وكهرباء',fields:[['who','',0,['كهرباء وطنية','مي']],['amount','المبلغ بالدينار']]}],
-  goals:['🎯 هدف الادخار',{kind:'goals',nums:['target'],fields:[['name','تجمع لشنو؟'],['target','المبلغ المطلوب بالدينار']],info:'للمتابعة فقط، وما يغير رصيدك.',draw:drawGoals}],
-  jam:['🤝 الجمعية',{kind:'jam',setting:'قسط الجمعية الشهري بالدينار',fields:[['name','اسم المشترك'],['turn','شهر استلامه',0,'month']],info:'للمتابعة فقط، وما تغير رصيدك.',draw:drawJam}]
+  months:['سجل الأشهر'],
+  notes:['ملاحظات',{kind:'notes',fields:[['name','اكتب ملاحظتك']]}],
+  kids:['مصروف الأولاد',{cat:'الأولاد',fields:[['who','اسم الولد'],['amount','المبلغ بالدينار']]}],
+  sadaqa:['الصدقة',{cat:'صدقة',fields:[['amount','المبلغ بالدينار'],['who','ملاحظة (اختياري)',1]]}],
+  car:['سيارتي',{cat:'السيارة',fields:[['who','شنو سويت؟ دهن، تصليح…'],['amount','المبلغ بالدينار'],['next','موعد التبديل الجاي (اختياري)',1,'date']]}],
+  school:['المدرسة',{cat:'المدرسة',fields:[['who','قسط، قرطاسية…'],['amount','المبلغ بالدينار']]}],
+  eid:['العيديات',{cat:'عيدية',fields:[['who','اسم الشخص'],['amount','المبلغ بالدينار'],['way','',0,['انطيت','استلمت']]]}],
+  meds:['الأدوية',{kind:'meds',fields:[['name','اسم الدوا'],['time','الوقت',0,'time']],info:'المواعيد تبين هنا فقط، وما يرن التلفون.'}],
+  fx:['سعر الدولار',{draw:drawFx}],
+  health:['الملف الصحي',{kind:'health',fields:[['name','اسم الفرد'],['blood','',0,['فصيلة الدم: ما أعرف','A+','A-','B+','B-','AB+','AB-','O+','O-']],['visit','موعد الطبيب (اختياري)',1,'date'],['note','ملاحظة (اختياري)',1]],info:'محفوظ بهذا التلفون فقط. المواعيد تبين هنا، وما يرن التلفون.',draw:drawHealth}],
+  warranty:['الضمانات',{kind:'warranty',fields:[['name','اسم الجهاز'],['bought','تاريخ الشراء',1,'date'],['end','تاريخ انتهاء الضمان',0,'date']],draw:drawWarranty}],
+  occasions:['رمضان والعيد',{draw:drawOccasions}],
+  chart:['رسم المصاريف',{draw:drawChart}],
+  remind:['تذكير الديون',{draw:drawRemind}],
+  search:['بحث عام',{search:true,draw:drawSearch}],
+  utils:['المي والكهرباء',{cat:'مي وكهرباء',fields:[['who','',0,['كهرباء وطنية','مي']],['amount','المبلغ بالدينار']]}],
+  goals:['هدف الادخار',{kind:'goals',nums:['target'],fields:[['name','تجمع لشنو؟'],['target','المبلغ المطلوب بالدينار']],info:'للمتابعة فقط، وما يغير رصيدك.',draw:drawGoals}],
+  jam:['الجمعية',{kind:'jam',setting:'قسط الجمعية الشهري بالدينار',fields:[['name','اسم المشترك'],['turn','شهر استلامه',0,'month']],info:'للمتابعة فقط، وما تغير رصيدك.',draw:drawJam}]
 };
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 // سعر السوق في بغداد من الملف المفتوح لموقع IQWealth، مع إدخال يدوي إذا تعذر
@@ -382,8 +396,8 @@ function drawFx(box,card){
   if(last){const diff=prev?last.rate-prev.rate:0;
     const c=card([['الـ100 دولار = '+money(last.rate),'h'],['تاريخ السعر: '+last.d+(last.src==='auto'?' · سعر السوق ببغداد':' · كتبته إنت')],
       ...(prev?[[diff>0?'▲ صعد '+money(diff):diff<0?'▼ نزل '+money(-diff):'ما تغير',diff>0?'bad':diff<0?'good':''],['مقارنة بيوم '+prev.d]]:[])]);
-    c.append(button('استخدمه بالحاسبات',async()=>{if(await save('settings',{id:'rate',amount:last.rate,at:Date.now()}))say('صار هذا السعر المعتمد ✅')},'primary'))}
-  box.append(button('🔄 حدّث السعر',loadFx));
+    c.append(button('استخدمه بالحاسبات',async()=>{if(await save('settings',{id:'rate',amount:last.rate,at:Date.now()}))say('صار هذا السعر المعتمد ')},'primary'))}
+  box.append(button('حدّث السعر',loadFx));
   const m=el('div',null,'tool'),i=el('input');i.inputMode='numeric';i.placeholder='سعر الـ100 دولار اليوم';i.setAttribute('aria-label','سعر الـ100 دولار اليوم');
   m.append(i,button('سجّل يدوياً',async()=>{const n=Number(digits(i.value));if(!(n>80000&&n<500000)){say('اكتب سعر الـ100 دولار، رقم من ستة مراتب.');return}fxState='';await logRate(n,Date.now(),'manual')}));box.append(m);
   days.slice(1,15).forEach(x=>card([[x.d],[money(x.rate),'h']]));
@@ -409,7 +423,7 @@ function nextHijri(m,d){
   return null
 }
 function drawOccasions(box,card){
-  [['🌙 أول رمضان',9,1],['🎉 عيد الفطر',10,1],['🐑 عيد الأضحى',12,10]].map(([name,m,d])=>({name,r:nextHijri(m,d)})).filter(x=>x.r).sort((a,b)=>a.r.days-b.r.days)
+  [['أول رمضان',9,1],['عيد الفطر',10,1],['عيد الأضحى',12,10]].map(([name,m,d])=>({name,r:nextHijri(m,d)})).filter(x=>x.r).sort((a,b)=>a.r.days-b.r.days)
     .forEach(({name,r})=>card([[name,'h'],[inDays(r.days),'good'],['تقريباً: '+r.date.toLocaleDateString('ar-IQ',{dateStyle:'long',calendar:'gregory'})]]));
   box.append(el('p','التواريخ تقديرية، وتتأكد برؤية الهلال وممكن تختلف يوم أو أكثر.','note'))
 }
@@ -425,9 +439,9 @@ function drawChart(box){
 function drawRemind(box,card){
   const rows=data.debts.filter(d=>d.dir==='owed'&&!d.done),today=new Date().toDateString();
   if(!rows.length){box.append(el('p','ماكو أحد تطلبه حالياً.','note'));return}
-  rows.forEach(x=>{const c=card([[x.name,'h'],['الباقي: '+money(x.amount),'good'],...(x.remindedOn===today?[['تذكّر اليوم ✅']]:[])]);
+  rows.forEach(x=>{const c=card([[x.name,'h'],['الباقي: '+money(x.amount),'good'],...(x.remindedOn===today?[['تذكّر اليوم ']]:[])]);
     // كشف الدين داخل الرسالة
-    const text=['هلا '+x.name+'، شلونك؟','هذا كشف بسيط بالحساب:','التاريخ: '+new Date(x.at).toLocaleDateString('ar-IQ'),...(x.paid?['الواصل: '+money(x.paid)]:[]),'الباقي: '+money(x.amount),...(isUsd(x)?['(الأصل '+x.usd+' $)']:[]),'شكراً إلك 🌷'].join('\n');
+    const text=['هلا '+x.name+'، شلونك؟','هذا كشف بسيط بالحساب:','التاريخ: '+new Date(x.at).toLocaleDateString('ar-IQ'),...(x.paid?['الواصل: '+money(x.paid)]:[]),'الباقي: '+money(x.amount),...(isUsd(x)?['(الأصل '+x.usd+' $)']:[]),'شكراً إلك '].join('\n');
     const a=el('a','ذكّره بالواتساب','wa');a.href=waLink(x).split('?')[0]+'?text='+encodeURIComponent(text);a.target='_blank';a.rel='noopener';
     a.onclick=()=>setTimeout(()=>save('debts',{...x,remindedOn:today}),300);c.append(a)})
 }
@@ -439,7 +453,7 @@ function drawSearch(box,card){
 }
 function drawGoals(box,card){
   if(!data.goals.length)box.append(el('p','ماكو أهداف بعد.','note'));
-  data.goals.forEach(x=>{const have=x.saved||0,c=card([[x.name,'h'],['جمعت '+money(have)+' من '+money(x.target)],[have>=x.target?'وصلت للهدف 🎉':'الباقي '+money(x.target-have),have>=x.target?'good':'']],x.id,'goals');
+  data.goals.forEach(x=>{const have=x.saved||0,c=card([[x.name,'h'],['جمعت '+money(have)+' من '+money(x.target)],[have>=x.target?'وصلت للهدف ':'الباقي '+money(x.target-have),have>=x.target?'good':'']],x.id,'goals');
     const i=el('input');i.inputMode='numeric';i.placeholder='ضيف مبلغ للادخار';i.setAttribute('aria-label','مبلغ الادخار');
     c.insertBefore(i,c.lastChild);c.insertBefore(button('ضيف',async()=>{const n=Number(digits(i.value));if(!(n>0&&isFinite(n))){say('اكتب المبلغ بالأرقام.');return}await save('goals',{...x,saved:have+n})},'primary'),c.lastChild)})
 }
@@ -448,18 +462,19 @@ function drawJam(box,card){
   const amount=+setting('jam').amount||0,now=monthKey(),ym=now.split('-')[0]+'-'+now.split('-')[1].padStart(2,'0');
   const paid=data.jam.filter(x=>x.paidMonth===now).length,turn=data.jam.filter(x=>x.turn===ym).map(x=>x.name);
   card([['هذا الشهر','h'],['دافعين: '+paid+' من '+data.jam.length],['المجموع: '+money(paid*amount)],['دور الاستلام: '+(turn.join('، ')||'ما محدد')]]);
-  [...data.jam].sort((a,b)=>String(a.turn).localeCompare(String(b.turn))).forEach(x=>{const done=x.paidMonth===now,c=card([[x.name,'h'],['دوره: '+x.turn],[done?'دافع هذا الشهر ✅':'ما دافع بعد',done?'good':'bad']],x.id,'jam');
+  [...data.jam].sort((a,b)=>String(a.turn).localeCompare(String(b.turn))).forEach(x=>{const done=x.paidMonth===now,c=card([[x.name,'h'],['دوره: '+x.turn],[done?'دافع هذا الشهر ':'ما دافع بعد',done?'good':'bad']],x.id,'jam');
     c.insertBefore(button(done?'رجّعه':'دفع',()=>save('jam',{...x,paidMonth:done?'':now}),done?'':'primary'),c.lastChild)})
 }
 let page=null,mArmed=null;
 function openMore(key){
-  page=key;mArmed=null;$('more').hidden=false;$('moreTitle').textContent=key?PAGES[key][0]:'✨ المزيد';
+  page=key;mArmed=null;$('more').hidden=false;$('moreTitle').textContent=key?PAGES[key][0]:'المزيد';
   const body=$('moreBody');body.replaceChildren();
-  if(!key){const g=el('div',null,'tiles');Object.entries(PAGES).forEach(([k,v])=>{const b=el('button',v[0]);b.type='button';b.onclick=()=>openMore(k);g.append(b)});body.append(g);return}
+  if(!key){
+    [['المال',['months','chart','remind','goals','jam','fx','utils','sadaqa']],['العائلة والبيت',['kids','school','health','meds','eid','occasions','car','warranty']],['أدوات',['search','notes']]].forEach(([title,keys])=>{
+      const g=el('div',null,'group');keys.forEach(k=>{const b=button(PAGES[k][0],()=>openMore(k));g.append(b)});body.append(el('h3',title),g)});
+    return}
   const cfg=PAGES[key][1];
   const input=(ph,type)=>{const i=el('input');i.placeholder=ph;i.setAttribute('aria-label',ph);if(type)i.type=type;return i};
-  if(key==='gold'){const box=el('div',null,'tool'),w=input('الوزن بالمثقال'),pr=input('سعر المثقال بالدينار'),fee=input('أجور الصياغة للكل (اختياري)'),out=el('b','اكتب الوزن والسعر');
-    const n=i=>Number(digits(i.value).replace('٫','.'))||0;[w,pr,fee].forEach(i=>{i.inputMode='decimal';i.oninput=()=>{const t=n(w)*n(pr);out.textContent=t>0?'المبلغ: '+money(t+n(fee)):'اكتب الوزن والسعر'};box.append(i)});box.append(out);body.append(box)}
   if(cfg?.fields){const f=el('form',null,'tool');
     cfg.fields.forEach(([name,ph,optional,type])=>{let i;if(Array.isArray(type)){i=el('select');type.forEach(o=>i.add(new Option(o,o)));i.setAttribute('aria-label','النوع')}
       else{const lab=type?el('label',ph):null;i=input(ph,type);if(name==='amount'||name==='target')i.inputMode='numeric';i.maxLength=200;i.required=!optional;i.name=name;if(lab){lab.append(i);f.append(lab);return}}
@@ -471,10 +486,10 @@ function openMore(key){
         const got=v.way==='استلمت';kind=got?'income':'expenses';
         item={id,at,done:false,amount,cat:cfg.cat,who:v.who||'',next:v.next||'',note:[v.who,v.way].filter(Boolean).join(' · ')}}
       for(const n of cfg.nums||[]){item[n]=Number(digits(v[n]));if(!(item[n]>0&&isFinite(item[n]))){say('اكتب المبلغ بالأرقام.');return}}
-      f.reset();if(await save(kind,item))say(cfg.cat?(kind==='income'?'انضاف للرصيد.':'انسجل وانكص من رصيدك.'):'انحفظ ✅')};
+      f.reset();if(await save(kind,item))say(cfg.cat?(kind==='income'?'انضاف للرصيد.':'انسجل وانكص من رصيدك.'):'انحفظ ')};
     body.append(f)}
   if(cfg?.setting){const box=el('div',null,'tool'),i=input(cfg.setting);i.inputMode='numeric';i.value=setting(key).amount||'';
-    box.append(i,button('احفظ القسط',async()=>{const n=Number(digits(i.value));if(!(n>0&&isFinite(n))){say('اكتب المبلغ بالأرقام.');return}if(await save('settings',{id:key,amount:n,at:Date.now()}))say('انحفظ ✅')}));body.append(box)}
+    box.append(i,button('احفظ القسط',async()=>{const n=Number(digits(i.value));if(!(n>0&&isFinite(n))){say('اكتب المبلغ بالأرقام.');return}if(await save('settings',{id:key,amount:n,at:Date.now()}))say('انحفظ ')}));body.append(box)}
   if(cfg?.search){const i=input('ابحث بكل الأقسام','search');i.id='mq';i.oninput=moreList;body.append(i)}
   const list=el('div',null,'mlist');list.id='mlist';body.append(list);moreList();
   if(key==='fx')loadFx()
@@ -506,7 +521,7 @@ function renderTool(){
   if(tab==='gen'){
     fill('gAmps',setting('gen').amps);fill('gPrice',setting('gen').price);
     const paid=data.expenses.find(x=>x.id==='gen-'+monthKey()),total=Math.round(num('gAmps')*num('gPrice'));
-    $('gTotal').textContent=paid?'مولدة هذا الشهر مدفوعة: '+money(paid.amount)+' ✅':'المبلغ: '+money(total);
+    $('gTotal').textContent=paid?'مولدة هذا الشهر مدفوعة: '+money(paid.amount)+' ':'المبلغ: '+money(total);
     $('gPay').textContent=paid?(gArmed?'أكيد ترجعها؟':'رجّع الدفع'):'دفعت المولدة';
   }
   if(tab==='petrol'){
@@ -543,6 +558,7 @@ document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.datase
   else{if(fresh&&/[\d.]/.test(k))expr='';if(k==='.'&&/\.\d*$/.test(expr))return;if(expr.length<40)expr+=k}
   fresh=false;$('cOut').textContent=expr||'0'});
 function convert(from){const rate=num('xRate');if(from!=='xIqd'){$('xIqd').value=rate&&num('xUsd')?Math.round(num('xUsd')*rate/100):''}else $('xUsd').value=rate&&num('xIqd')?+(num('xIqd')*100/rate).toFixed(2):''}
+['gdW','gdP','gdF'].forEach(id=>$(id).oninput=()=>{const t=num('gdW')*num('gdP');$('gdOut').textContent=t>0?'المبلغ: '+money(t+num('gdF')):'اكتب الوزن والسعر'});
 $('xRate').oninput=()=>convert('xUsd');$('xUsd').oninput=()=>convert('xUsd');$('xIqd').oninput=()=>convert('xIqd');
 $('xRate').onchange=()=>{const r=num('xRate');if(r)save('settings',{id:'rate',amount:r,at:Date.now()})};
 function render(){
@@ -590,7 +606,7 @@ function render(){
   const q=$('q').value.trim().toLowerCase();
   $('q').hidden=data[tab].length<6&&!q;
   const rows=data[tab].filter(x=>!q||[x.name,x.note,x.cat].join(' ').toLowerCase().includes(q)).sort((a,b)=>tab==='events'?((daysLeft(a)<0)-(daysLeft(b)<0))||daysLeft(a)-daysLeft(b):(!!a.done-!!b.done)||b.at-a.at);
-  if(!rows.length){list.append(el('li',q?'ماكو نتيجة لهذا البحث.':ready?{debts:'ماكو ديون. أضف أول واحد بزر ➕.',expenses:'ماكو مصاريف. سجّل أول مصروف بزر ➕.',income:'سجّل راتبك أو الفلوس اللي عندك بزر ➕.',installments:'ماكو أقساط. اضغط ➕ وضيف قسط موبايل أو سيارة.',tasks:'ماكو مهام. أضف أول مهمة بزر ➕.',shop:'القائمة فارغة. اضغط ➕ وضيف أول غرض.',bills:'ماكو فواتير. اضغط ➕ وضيف المولدة أو الإنترنت.',events:'ماكو مناسبات. اضغط ➕ وضيف أول مناسبة.'}[tab]:'هنا تظهر قائمتك.','empty'));return}
+  if(!rows.length){list.append(el('li',q?'ماكو نتيجة لهذا البحث.':ready?{debts:'ماكو ديون. أضف أول واحد بزر .',expenses:'ماكو مصاريف. سجّل أول مصروف بزر .',income:'سجّل راتبك أو الفلوس اللي عندك بزر .',installments:'ماكو أقساط. اضغط وضيف قسط موبايل أو سيارة.',tasks:'ماكو مهام. أضف أول مهمة بزر .',shop:'القائمة فارغة. اضغط وضيف أول غرض.',bills:'ماكو فواتير. اضغط وضيف المولدة أو الإنترنت.',events:'ماكو مناسبات. اضغط وضيف أول مناسبة.'}[tab]:'هنا تظهر قائمتك.','empty'));return}
   rows.forEach(x=>{
     const paid=tab==='bills'&&x.paidMonth===monthKey();
     const li=el('li',null,(x.done||paid||(tab==='installments'&&x.paid>=x.count))?'done':''),t=el('div',null,'t'),date=new Date(x.at).toLocaleDateString('ar-IQ');
@@ -598,10 +614,10 @@ function render(){
     if(tab==='income'){title=x.cat;sub=(x.note?x.note+' · ':'')+date}
     else if(tab==='debts'){title=x.name;sub=(x.dir==='owed'?'أطلبه':'يطلبني')+(x.wallet==='no'?' · خارج الرصيد':'')+(x.paid?' · واصل '+money(x.paid):'')+(x.note?' · '+x.note:'')+' · '+date}
     else if(tab==='expenses'){title=x.cat;sub=(x.note?x.note+' · ':'')+date}
-    else if(tab==='installments'){const left=Math.max(x.count-x.paid,0);title=x.name;sub=left?'مدفوع '+x.paid+' من '+x.count+' · باقي '+money(left*x.amount)+(x.paidMonth===monthKey()?' · قسط هذا الشهر مدفوع ✅':''):'خلصت كل الأقساط 🎉'}
+    else if(tab==='installments'){const left=Math.max(x.count-x.paid,0);title=x.name;sub=left?'مدفوع '+x.paid+' من '+x.count+' · باقي '+money(left*x.amount)+(x.paidMonth===monthKey()?' · قسط هذا الشهر مدفوع ':''):'خلصت كل الأقساط '}
     else if(tab==='shop'){title=x.name;sub=x.done?'تم شراؤه':''}
-    else if(tab==='bills'){title=x.name;sub=paid?'مدفوعة هذا الشهر ✅':'غير مدفوعة هذا الشهر'}
-    else if(tab==='events'){const n=daysLeft(x);title=x.name;sub=(n===0?'اليوم 🎉':n<0?'خلصت':n===1?'باچر':'الأيام الباقية: '+n)+' · '+x.date+(x.repeat==='yearly'?' · كل سنة':'')}
+    else if(tab==='bills'){title=x.name;sub=paid?'مدفوعة هذا الشهر ':'غير مدفوعة هذا الشهر'}
+    else if(tab==='events'){const n=daysLeft(x);title=x.name;sub=(n===0?'اليوم ':n<0?'خلصت':n===1?'باچر':'الأيام الباقية: '+n)+' · '+x.date+(x.repeat==='yearly'?' · كل سنة':'')}
     else{title=x.name;sub=x.due?'التذكير: '+new Date(x.due).toLocaleString('ar-IQ',{dateStyle:'medium',timeStyle:'short'}):''}
     title=String(title||'؟');if(isUsd(x))sub=x.usd+' $ · '+sub;
     t.append(el('span',title),el('small',sub));const av=el('span',Array.from(title)[0],'av');av.style.setProperty('--c',['#6a2cf5','#c81e5b','#b84a00','#08756a','#1d5fd0'][title.length%5]);li.append(av,t);
@@ -613,7 +629,7 @@ function render(){
     if(tab==='bills'){const b=el('button',paid?'رجّعها':'اندفعت');b.onclick=async()=>{b.disabled=true;await payBill(x,paid);b.disabled=false};li.append(b)}
     if(['debts','tasks','shop'].includes(tab)){const b=el('button',x.done?'رجّعه':({debts:'تسدد',tasks:'تم',shop:'اشتريته'})[tab]);b.onclick=async()=>{const k=tab;if(!x.done)party();await save(k,{...x,done:!x.done})};li.append(b)}
     if(tab==='debts'&&!x.done){const p=el('button','دفعة');p.onclick=()=>{paying=paying===x.id?null:x.id;payValue='';render()};li.append(p)}
-    if(tab==='debts'&&!x.done&&x.dir==='owed'){const w=el('a','💬 ذكّره بالواتساب','wa');w.href=waLink(x);w.target='_blank';w.rel='noopener';li.append(w)}
+    if(tab==='debts'&&!x.done&&x.dir==='owed'){const w=el('a','ذكّره بالواتساب','wa');w.href=waLink(x);w.target='_blank';w.rel='noopener';li.append(w)}
     const ed=el('button','تعديل');ed.onclick=()=>edit(tab,x);li.append(ed);
     const del=el('button',armed===x.id?'أكيد؟':'حذف',armed===x.id?'bad':'');
     del.onclick=()=>{if(armed===x.id){armed=null;remove(tab,x.id)}else{armed=x.id;render()}};
@@ -738,7 +754,7 @@ async function saveSettings(){
 $('gear').onclick=openSettings;
 $('sClose').onclick=closeSettings;
 $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
-$('sSave').onclick=async()=>{if(await saveSettings()){closeSettings();say('انحفظت الإعدادات ✅')}};
+$('sSave').onclick=async()=>{if(await saveSettings()){closeSettings();say('انحفظت الإعدادات ')}};
 $('sAddDebt').onclick=async()=>{if(!await saveSettings())return;closeSettings();tab='debts';render();sheet(true);$('dDir').value='owe';syncCur($('f-debts'));$('dName').focus()};
 $('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
@@ -747,7 +763,7 @@ function csv(){const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'
   const kinds={installments:'قسط',income:'وارد',debts:'دين',expenses:'مصروف',tasks:'مهمة'};
   KINDS.forEach(k=>data[k].forEach(x=>rows.push([kinds[k],x.name||x.cat,x.amount,x.paid,x.dir?(x.dir==='owed'?'أطلبه':'يطلبني'):'',x.note,new Date(x.at).toISOString().slice(0,10),x.done?'نعم':'لا'])));
   return '\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')}
-function party(){for(let i=0;i<14;i++){const p=el('span',['🎉','⭐','🎊','💜'][i%4],'pop');p.setAttribute('aria-hidden','true');p.style.left=Math.random()*92+'vw';p.style.animationDelay=Math.random()*.25+'s';document.body.append(p);setTimeout(()=>p.remove(),1500)}}
+function party(){}
 const notified=new Set();
 setInterval(()=>{
   if(!desk?.notification||viewing)return;
@@ -760,7 +776,7 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
 const PIN='daftari-pin';let pinMode='open',first='';
 const hash=t=>{let h=2166136261;for(const c of 'daftari'+t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return String(h>>>0)};
 const savedPin=()=>{try{return localStorage.getItem(PIN)}catch(e){return null}};
-const lockLabel=()=>$('lockBtn').textContent=savedPin()?'🔓 ألغِ قفل الرمز':'🔒 اقفل التطبيق برمز';
+const lockLabel=()=>$('lockBtn').textContent=savedPin()?'ألغِ قفل الرمز':'اقفل التطبيق برمز';
 function showLock(mode){pinMode=mode;first='';$('pin').value='';$('pinMsg').textContent='';
   $('pinTitle').textContent={open:'اكتب الرمز حتى تفتح دفتري',set:'اختار رمز من 4 أرقام',off:'اكتب الرمز حتى تلغي القفل'}[mode];
   $('pinOk').textContent={open:'فتح',set:'التالي',off:'ألغِ القفل'}[mode];$('pinCancel').hidden=mode==='open';
