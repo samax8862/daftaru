@@ -89,6 +89,7 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 .page{max-width:520px;margin:auto;display:grid;gap:12px}.page h2{margin:0;font-size:22px}#moreBody,.mlist{display:grid;gap:10px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles button{padding:22px 8px;border-radius:18px}.tool select,.tool textarea{width:100%}
 .mlist .wa{display:block}.tool a.wa{flex:none}
+.cbar{display:grid;gap:4px;font-size:14px}.ctrack{background:var(--bg);border-radius:6px}.ctrack i{display:block;height:12px;border-radius:6px;background:var(--accent)}
 </style>
 <main dir="rtl" lang="ar">
 <aside>
@@ -226,7 +227,7 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </main>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED,'notes','meds','goals','jam'],TOOLS=['gen','petrol','calc'];
+const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED,'notes','meds','goals','jam','health','warranty'],TOOLS=['gen','petrol','calc'];
 const data=Object.fromEntries(ALL.map(k=>[k,[]]));
 let tab='income',store=null,desk=null,armed=null,ready=false,editing=null,paying=null,payValue='',viewing=null,homeTab='shop',budgetOpen=false,budgetValue='',openId=null,reportOpen=false,sharedReady=false;
 const money=n=>Math.round(n).toLocaleString('en-US')+' د.ع';
@@ -337,6 +338,10 @@ const PAGES={
   meds:['💊 الأدوية',{kind:'meds',fields:[['name','اسم الدوا'],['time','الوقت',0,'time']],info:'المواعيد تبين هنا فقط، وما يرن التلفون.'}],
   fx:['💵 سعر الدولار',{draw:drawFx}],
   gold:['🪙 حاسبة الذهب'],
+  health:['🏥 الملف الصحي',{kind:'health',fields:[['name','اسم الفرد'],['blood','',0,['فصيلة الدم: ما أعرف','A+','A-','B+','B-','AB+','AB-','O+','O-']],['visit','موعد الطبيب (اختياري)',1,'date'],['note','ملاحظة (اختياري)',1]],info:'محفوظ بهذا التلفون فقط. المواعيد تبين هنا، وما يرن التلفون.',draw:drawHealth}],
+  warranty:['🧾 الضمانات',{kind:'warranty',fields:[['name','اسم الجهاز'],['bought','تاريخ الشراء',1,'date'],['end','تاريخ انتهاء الضمان',0,'date']],draw:drawWarranty}],
+  occasions:['🌙 رمضان والعيد',{draw:drawOccasions}],
+  chart:['📊 رسم المصاريف',{draw:drawChart}],
   remind:['💬 تذكير الديون',{draw:drawRemind}],
   search:['🔍 بحث عام',{search:true,draw:drawSearch}],
   utils:['💧 المي والكهرباء',{cat:'مي وكهرباء',fields:[['who','',0,['كهرباء وطنية','مي']],['amount','المبلغ بالدينار']]}],
@@ -384,6 +389,39 @@ function drawFx(box,card){
   days.slice(1,15).forEach(x=>card([[x.d],[money(x.rate),'h']]));
   const a=el('a','Data: IQWealth','note');a.href='https://iraqsm.com';a.target='_blank';a.rel='noopener';box.append(a)
 }
+const until=date=>daysLeft({date});
+const inDays=n=>n===0?'اليوم':n===1?'باچر':'بعد '+n+' يوم';
+function drawHealth(box,card){
+  if(!data.health.length)box.append(el('p','ضيف أفراد العائلة.','note'));
+  data.health.forEach(x=>{const lines=[[x.name,'h'],[x.blood.startsWith('فصيلة')?'فصيلة الدم: ما محددة':'فصيلة الدم: '+x.blood]];
+    if(x.visit){const n=until(x.visit);lines.push(['موعد الطبيب: '+x.visit+' · '+(n<0?'فات':inDays(n)),n>=0&&n<=3?'bad':''])}
+    if(x.note)lines.push([x.note]);card(lines,x.id,'health')})
+}
+function drawWarranty(box,card){
+  if(!data.warranty.length)box.append(el('p','ماكو أجهزة مسجلة بعد.','note'));
+  [...data.warranty].sort((a,b)=>until(a.end)-until(b.end)).forEach(x=>{const n=until(x.end);
+    card([[x.name,'h'],...(x.bought?[['الشراء: '+x.bought]]:[]),['ينتهي: '+x.end],[n<0?'خلص الضمان':'الضمان ينتهي '+inDays(n),n<=30?'bad':'good']],x.id,'warranty')})
+}
+// التواريخ تقديرية من تقويم أم القرى
+function nextHijri(m,d){
+  const f=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}),t=new Date();t.setHours(12,0,0,0);
+  for(let i=0;i<400;i++){const x=new Date(t);x.setDate(t.getDate()+i);const p=Object.fromEntries(f.formatToParts(x).map(q=>[q.type,q.value]));if(+p.month===m&&+p.day===d)return{days:i,date:x}}
+  return null
+}
+function drawOccasions(box,card){
+  [['🌙 أول رمضان',9,1],['🎉 عيد الفطر',10,1],['🐑 عيد الأضحى',12,10]].map(([name,m,d])=>({name,r:nextHijri(m,d)})).filter(x=>x.r).sort((a,b)=>a.r.days-b.r.days)
+    .forEach(({name,r})=>card([[name,'h'],[inDays(r.days),'good'],['تقريباً: '+r.date.toLocaleDateString('ar-IQ',{dateStyle:'long',calendar:'gregory'})]]));
+  box.append(el('p','التواريخ تقديرية، وتتأكد برؤية الهلال وممكن تختلف يوم أو أكثر.','note'))
+}
+function drawChart(box){
+  const now=month(Date.now());
+  const bars=(title,rows)=>{const c=el('div',null,'tool'),max=Math.max(...rows.map(r=>r[1]),1);c.append(el('b',title));
+    rows.forEach(([label,v])=>{const r=el('div',null,'cbar'),top=el('div',null,'rrow'),track=el('div',null,'ctrack'),i=el('i');i.style.width=v/max*100+'%';track.append(i);top.append(el('span',label),el('span',money(v)));r.append(top,track);c.append(r)});box.append(c)};
+  const by={};data.expenses.filter(x=>month(x.at)===now).forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);
+  const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  if(cats.length)bars('هذا الشهر حسب النوع',cats);else box.append(el('p','ماكو مصاريف هذا الشهر بعد.','note'));
+  bars('آخر 6 أشهر',[5,4,3,2,1,0].map(n=>{const k=now-n;return[((k%12)+1)+' / '+Math.floor(k/12),sum(data.expenses.filter(x=>month(x.at)===k))]}))
+}
 function drawRemind(box,card){
   const rows=data.debts.filter(d=>d.dir==='owed'&&!d.done),today=new Date().toDateString();
   if(!rows.length){box.append(el('p','ماكو أحد تطلبه حالياً.','note'));return}
@@ -395,7 +433,7 @@ function drawRemind(box,card){
 }
 function drawSearch(box,card){
   const q=$('mq').value.trim().toLowerCase();if(!q){box.append(el('p','اكتب اسم أو كلمة.','note'));return}
-  const names={income:'الوارد',debts:'الديون',expenses:'المصاريف',installments:'الأقساط',tasks:'المهام',shop:'المشتريات',bills:'الفواتير',events:'المناسبات',notes:'الملاحظات',meds:'الأدوية',goals:'الأهداف',jam:'الجمعية'};
+  const names={income:'الوارد',debts:'الديون',expenses:'المصاريف',installments:'الأقساط',tasks:'المهام',shop:'المشتريات',bills:'الفواتير',events:'المناسبات',notes:'الملاحظات',meds:'الأدوية',health:'الملف الصحي',warranty:'الضمانات',goals:'الأهداف',jam:'الجمعية'};
   let n=0;Object.entries(names).forEach(([k,label])=>data[k].forEach(x=>{if([x.name,x.note,x.cat].join(' ').toLowerCase().includes(q)){n++;card([[x.name||x.note||x.cat,'h'],[label+(x.amount?' · '+money(x.amount):'')]])}}));
   if(!n)box.append(el('p','ماكو نتيجة.','note'))
 }
