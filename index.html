@@ -335,6 +335,7 @@ const PAGES={
   school:['📚 المدرسة',{cat:'المدرسة',fields:[['who','قسط، قرطاسية…'],['amount','المبلغ بالدينار']]}],
   eid:['🎁 العيديات',{cat:'عيدية',fields:[['who','اسم الشخص'],['amount','المبلغ بالدينار'],['way','',0,['انطيت','استلمت']]]}],
   meds:['💊 الأدوية',{kind:'meds',fields:[['name','اسم الدوا'],['time','الوقت',0,'time']],info:'المواعيد تبين هنا فقط، وما يرن التلفون.'}],
+  fx:['💵 سعر الدولار',{draw:drawFx}],
   gold:['🪙 حاسبة الذهب'],
   remind:['💬 تذكير الديون',{draw:drawRemind}],
   search:['🔍 بحث عام',{search:true,draw:drawSearch}],
@@ -343,6 +344,46 @@ const PAGES={
   jam:['🤝 الجمعية',{kind:'jam',setting:'قسط الجمعية الشهري بالدينار',fields:[['name','اسم المشترك'],['turn','شهر استلامه',0,'month']],info:'للمتابعة فقط، وما تغير رصيدك.',draw:drawJam}]
 };
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
+// سعر السوق في بغداد من الملف المفتوح لموقع IQWealth، مع إدخال يدوي إذا تعذر
+const FX_URL='https://iraqsm.com/data/fx.json';
+let fxState='';
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function readFx(j){
+  const root=j?.data||j,p=root?.parallel;
+  let v=Number(p?.sell??p?.buy);
+  if(v>50000)v/=100;
+  if(!(v>800&&v<5000))return null;
+  const t=Date.parse(p.publishedAt||j.asOf||'');
+  return{rate:Math.round(v*100),at:isFinite(t)?t:Date.now()}
+}
+async function logRate(rate,at,src){
+  const days=(setting('fxlog').days||[]).filter(x=>x.d!==dayKey(at)).concat({d:dayKey(at),rate,src});
+  days.sort((a,b)=>b.d.localeCompare(a.d));
+  return save('settings',{id:'fxlog',days:days.slice(0,60),at:Date.now()})
+}
+async function loadFx(){
+  fxState='loading';moreList();
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(FX_URL,{signal:c.signal,cache:'no-store'});clearTimeout(t);
+    const v=r.ok&&readFx(await r.json());if(!v)throw 0;
+    fxState='ok';await logRate(v.rate,v.at,'auto')}
+  catch(e){fxState='fail'}
+  moreList()
+}
+function drawFx(box,card){
+  const days=setting('fxlog').days||[],last=days[0],prev=days[1];
+  if(fxState==='loading')box.append(el('p','جاري جلب السعر…','note'));
+  if(fxState==='fail')box.append(el('p','ما كدرت أجيب السعر تلقائياً. تأكد من الإنترنت، أو اكتبه يدوياً جوه.','note'));
+  if(last){const diff=prev?last.rate-prev.rate:0;
+    const c=card([['الـ100 دولار = '+money(last.rate),'h'],['تاريخ السعر: '+last.d+(last.src==='auto'?' · سعر السوق ببغداد':' · كتبته إنت')],
+      ...(prev?[[diff>0?'▲ صعد '+money(diff):diff<0?'▼ نزل '+money(-diff):'ما تغير',diff>0?'bad':diff<0?'good':''],['مقارنة بيوم '+prev.d]]:[])]);
+    c.append(button('استخدمه بالحاسبات',async()=>{if(await save('settings',{id:'rate',amount:last.rate,at:Date.now()}))say('صار هذا السعر المعتمد ✅')},'primary'))}
+  box.append(button('🔄 حدّث السعر',loadFx));
+  const m=el('div',null,'tool'),i=el('input');i.inputMode='numeric';i.placeholder='سعر الـ100 دولار اليوم';i.setAttribute('aria-label','سعر الـ100 دولار اليوم');
+  m.append(i,button('سجّل يدوياً',async()=>{const n=Number(digits(i.value));if(!(n>80000&&n<500000)){say('اكتب سعر الـ100 دولار، رقم من ستة مراتب.');return}fxState='';await logRate(n,Date.now(),'manual')}));box.append(m);
+  days.slice(1,15).forEach(x=>card([[x.d],[money(x.rate),'h']]));
+  const a=el('a','Data: IQWealth','note');a.href='https://iraqsm.com';a.target='_blank';a.rel='noopener';box.append(a)
+}
 function drawRemind(box,card){
   const rows=data.debts.filter(d=>d.dir==='owed'&&!d.done),today=new Date().toDateString();
   if(!rows.length){box.append(el('p','ماكو أحد تطلبه حالياً.','note'));return}
@@ -397,7 +438,8 @@ function openMore(key){
   if(cfg?.setting){const box=el('div',null,'tool'),i=input(cfg.setting);i.inputMode='numeric';i.value=setting(key).amount||'';
     box.append(i,button('احفظ القسط',async()=>{const n=Number(digits(i.value));if(!(n>0&&isFinite(n))){say('اكتب المبلغ بالأرقام.');return}if(await save('settings',{id:key,amount:n,at:Date.now()}))say('انحفظ ✅')}));body.append(box)}
   if(cfg?.search){const i=input('ابحث بكل الأقسام','search');i.id='mq';i.oninput=moreList;body.append(i)}
-  const list=el('div',null,'mlist');list.id='mlist';body.append(list);moreList()
+  const list=el('div',null,'mlist');list.id='mlist';body.append(list);moreList();
+  if(key==='fx')loadFx()
 }
 function moreList(){
   const box=$('mlist');if(!box||!page)return;box.replaceChildren();
