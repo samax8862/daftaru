@@ -84,10 +84,14 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 .tool hr{width:100%;border:0;border-top:1px solid var(--line)}#pList{display:grid;gap:8px}
 #cOut{display:block;font-size:30px;font-weight:800;text-align:right;overflow-wrap:anywhere;background:var(--bg);border-radius:14px;padding:10px 14px}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pad button{font-size:22px;padding:10px}.pad [data-k=C],.pad [data-k="="]{grid-column:span 2}
+.hbtns{display:flex;gap:8px;align-items:center}
+#more{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px}
+.page{max-width:520px;margin:auto;display:grid;gap:12px}.page h2{margin:0;font-size:22px}#moreBody,.mlist{display:grid;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles button{padding:22px 8px;border-radius:18px}.tool select,.tool textarea{width:100%}
 </style>
 <main dir="rtl" lang="ar">
 <aside>
-<header><div><h1>دفتري</h1></div><button id="gear" type="button" aria-label="الإعدادات">⚙️</button><button id="install" hidden>ثبّت على الكمبيوتر</button></header>
+<header><div><h1>دفتري</h1></div><span class="hbtns"><button id="moreBtn" type="button">✨ المزيد</button><button id="gear" type="button" aria-label="الإعدادات">⚙️</button></span><button id="install" hidden>ثبّت على الكمبيوتر</button></header>
 <nav role="tablist">
 <button role="tab" data-tab="income"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14M3 3h18v18H3z"/></svg>فلوسي</button><button role="tab" data-tab="debts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>الديون</button><button role="tab" data-tab="expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg>المصاريف</button><button role="tab" data-tab="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>المهام</button><button role="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>البيت</button>
 </nav>
@@ -156,6 +160,10 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 <button id="theme" type="button"></button>
 <button id="lockBtn" type="button"></button>
 </div></div>
+<div id="more" hidden><div class="page" role="dialog" aria-modal="true" aria-label="المزيد">
+<div class="rrow"><h2 id="moreTitle"></h2><button id="moreBack" type="button">رجوع</button></div>
+<div id="moreBody"></div>
+</div></div>
 <div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="إضافة سجل">
 <button id="close" type="button">إغلاق</button>
 <form id="f-income" data-kind="income" hidden>
@@ -179,7 +187,7 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </form>
 <form id="f-expenses" data-kind="expenses" hidden>
 <input id="eAmt" name="amount" inputmode="numeric" placeholder="المبلغ بالدينار" required>
-<select id="eCat" name="cat"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>تسوق</option><option>صحة</option><option>أقساط</option><option>ديون</option><option>بانزين</option><option>أخرى</option></select>
+<select id="eCat" name="cat"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>تسوق</option><option>صحة</option><option>أقساط</option><option>ديون</option><option>بانزين</option><option>الأولاد</option><option>صدقة</option><option>السيارة</option><option>المدرسة</option><option>عيدية</option><option>أخرى</option></select>
 <input class="wide" id="eNote" name="note" placeholder="على شنو صرفت؟ (اختياري)" maxlength="200">
 <select class="wide" name="cur" aria-label="العملة"><option value="iqd">دينار عراقي</option><option value="usd">دولار $</option></select>
 <input class="wide" name="rate" inputmode="numeric" placeholder="سعر الـ100 دولار بالدينار" aria-label="سعر 100 دولار بالدينار" hidden>
@@ -217,14 +225,14 @@ main{padding-bottom:110px}li{cursor:pointer}li.closed>button,li.closed>input,li.
 </main>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED],TOOLS=['gen','petrol','calc'];
+const $=id=>document.getElementById(id),KINDS=['income','debts','expenses','installments','tasks'],SHARED=['shop','bills','events'],MINE=[...KINDS,'settings'],ALL=[...MINE,...SHARED,'notes','meds'],TOOLS=['gen','petrol','calc'];
 const data=Object.fromEntries(ALL.map(k=>[k,[]]));
 let tab='income',store=null,desk=null,armed=null,ready=false,editing=null,paying=null,payValue='',viewing=null,homeTab='shop',budgetOpen=false,budgetValue='',openId=null,reportOpen=false,sharedReady=false;
 const money=n=>Math.round(n).toLocaleString('en-US')+' د.ع';
 const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,٬،\s]/g,'');
 const month=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
 let sayTimer;
-const say=m=>{clearTimeout(sayTimer);if(m)sayTimer=setTimeout(()=>say(''),4000);const s=$('status');s.textContent=m;s.hidden=!m;s.classList.toggle('float',!$('sheet').hidden||!$('settings').hidden)};
+const say=m=>{clearTimeout(sayTimer);if(m)sayTimer=setTimeout(()=>say(''),4000);const s=$('status');s.textContent=m;s.hidden=!m;s.classList.toggle('float',!$('sheet').hidden||!$('settings').hidden||!$('more').hidden)};
 const sheet=open=>{$('sheet').hidden=!open};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const readOnly=()=>!!viewing&&!SHARED.includes(tab);
@@ -316,6 +324,58 @@ function foldable(li,x){
   li.onclick=e=>{if(!e.target.closest('button,input,a'))toggle()};
   li.onkeydown=e=>{if(e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle()}}
 }
+// قسم المزيد: كل صفحة إلها حقول وقائمة
+const PAGES={
+  months:['📅 سجل الأشهر'],
+  notes:['📝 ملاحظات',{kind:'notes',fields:[['name','اكتب ملاحظتك']]}],
+  kids:['👨‍👩‍👧 مصروف الأولاد',{cat:'الأولاد',fields:[['who','اسم الولد'],['amount','المبلغ بالدينار']]}],
+  sadaqa:['🤲 الصدقة',{cat:'صدقة',fields:[['amount','المبلغ بالدينار'],['who','ملاحظة (اختياري)',1]]}],
+  car:['🚗 سيارتي',{cat:'السيارة',fields:[['who','شنو سويت؟ دهن، تصليح…'],['amount','المبلغ بالدينار'],['next','موعد التبديل الجاي (اختياري)',1,'date']]}],
+  school:['📚 المدرسة',{cat:'المدرسة',fields:[['who','قسط، قرطاسية…'],['amount','المبلغ بالدينار']]}],
+  eid:['🎁 العيديات',{cat:'عيدية',fields:[['who','اسم الشخص'],['amount','المبلغ بالدينار'],['way','',0,['انطيت','استلمت']]]}],
+  meds:['💊 الأدوية',{kind:'meds',fields:[['name','اسم الدوا'],['time','الوقت',0,'time']],info:'المواعيد تبين هنا فقط، وما يرن التلفون.'}],
+  gold:['🪙 حاسبة الذهب']
+};
+let page=null,mArmed=null;
+function openMore(key){
+  page=key;mArmed=null;$('more').hidden=false;$('moreTitle').textContent=key?PAGES[key][0]:'✨ المزيد';
+  const body=$('moreBody');body.replaceChildren();
+  if(!key){const g=el('div',null,'tiles');Object.entries(PAGES).forEach(([k,v])=>{const b=el('button',v[0]);b.type='button';b.onclick=()=>openMore(k);g.append(b)});body.append(g);return}
+  const cfg=PAGES[key][1];
+  const input=(ph,type)=>{const i=el('input');i.placeholder=ph;i.setAttribute('aria-label',ph);if(type)i.type=type;return i};
+  if(key==='gold'){const box=el('div',null,'tool'),w=input('الوزن بالمثقال'),pr=input('سعر المثقال بالدينار'),fee=input('أجور الصياغة للكل (اختياري)'),out=el('b','اكتب الوزن والسعر');
+    const n=i=>Number(digits(i.value).replace('٫','.'))||0;[w,pr,fee].forEach(i=>{i.inputMode='decimal';i.oninput=()=>{const t=n(w)*n(pr);out.textContent=t>0?'المبلغ: '+money(t+n(fee)):'اكتب الوزن والسعر'};box.append(i)});box.append(out);body.append(box)}
+  if(cfg){const f=el('form',null,'tool');
+    cfg.fields.forEach(([name,ph,optional,type])=>{let i;if(Array.isArray(type)){i=el('select');type.forEach(o=>i.add(new Option(o,o)));i.setAttribute('aria-label','النوع')}
+      else{const lab=type?el('label',ph):null;i=input(ph,type);if(name==='amount')i.inputMode='numeric';i.maxLength=200;i.required=!optional;i.name=name;if(lab){lab.append(i);f.append(lab);return}}
+      i.name=name;f.append(i)});
+    f.append(el('button','أضف','primary'));
+    if(cfg.info)f.append(el('small',cfg.info));
+    f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f)),id=key+'-'+Date.now().toString(36),at=Date.now();let kind=cfg.kind,item={...v,id,at,done:false};
+      if(cfg.cat){const amount=Number(digits(v.amount));if(!(amount>0&&isFinite(amount))){say('اكتب المبلغ بالأرقام.');return}
+        const got=v.way==='استلمت';kind=got?'income':'expenses';
+        item={id,at,done:false,amount,cat:cfg.cat,who:v.who||'',next:v.next||'',note:[v.who,v.way].filter(Boolean).join(' · ')}}
+      f.reset();if(await save(kind,item))say(cfg.cat?(kind==='income'?'انضاف للرصيد.':'انسجل وانكص من رصيدك.'):'انحفظ ✅')};
+    body.append(f)}
+  const list=el('div',null,'mlist');list.id='mlist';body.append(list);moreList()
+}
+function moreList(){
+  const box=$('mlist');if(!box||!page)return;box.replaceChildren();
+  const card=(lines,id,kind)=>{const c=el('div',null,'tool');lines.forEach(([t,cls])=>c.append(el(cls==='h'?'b':'span',t,cls==='h'?'':cls)));
+    if(id){const d=el('button',mArmed===id?'أكيد؟':'حذف');d.type='button';d.onclick=()=>{if(mArmed===id){mArmed=null;remove(kind,id)}else{mArmed=id;moreList()}};c.append(d)}box.append(c)};
+  if(page==='months'){const m={};const add=(x,k)=>{const d=new Date(x.at),key=month(x.at);m[key]=m[key]||{label:(d.getMonth()+1)+' / '+d.getFullYear(),i:0,o:0};m[key][k]+=x.amount};
+    data.income.forEach(x=>add(x,'i'));data.expenses.forEach(x=>add(x,'o'));
+    const keys=Object.keys(m).sort((a,b)=>b-a);if(!keys.length)box.append(el('p','ماكو حركات مسجلة بعد.','note'));
+    keys.forEach(k=>{const r=m[k];card([['شهر '+r.label,'h'],['الوارد: '+money(r.i),'good'],['المصاريف: '+money(r.o),'bad'],[(r.i>=r.o?'الزايد: ':'الناقص: ')+money(Math.abs(r.i-r.o))]])});return}
+  const cfg=PAGES[page][1];if(!cfg)return;
+  const rows=(cfg.kind?[...data[cfg.kind]]:[...data.expenses,...data.income].filter(x=>x.cat===cfg.cat)).sort((a,b)=>b.at-a.at);
+  if(!rows.length){box.append(el('p','ماكو شي مسجل بعد.','note'));return}
+  if(cfg.cat){const out=rows.filter(x=>data.expenses.includes(x)),inc=rows.filter(x=>data.income.includes(x));card([[(page==='eid'?'انطيت: ':'المجموع: ')+money(sum(out)),'h'],...(page==='eid'?[['استلمت: '+money(sum(inc))]]:[])])}
+  rows.forEach(x=>{const kind=cfg.kind||(data.income.includes(x)?'income':'expenses'),date=new Date(x.at).toLocaleDateString('ar-IQ');
+    card(cfg.kind?[[x.name,'h'],[x.time?'الوقت: '+x.time:date]]:[[money(x.amount),'h'],[(x.note?x.note+' · ':'')+date],...(x.next?[['الموعد الجاي: '+x.next]]:[])],x.id,kind)})
+}
+$('moreBtn').onclick=()=>{stopEdit();say('');openMore(null)};
+$('moreBack').onclick=()=>{say('');if(page)openMore(null);else $('more').hidden=true};
 // المولدة والبانزين والحاسبة
 const num=id=>{const n=Number(digits($(id).value).replace('٫','.'));return n>0&&isFinite(n)?n:0};
 const setting=id=>data.settings.find(x=>x.id===id)||{};
@@ -365,6 +425,7 @@ function convert(from){const rate=num('xRate');if(from!=='xIqd'){$('xIqd').value
 $('xRate').oninput=()=>convert('xUsd');$('xUsd').oninput=()=>convert('xUsd');$('xIqd').oninput=()=>convert('xIqd');
 $('xRate').onchange=()=>{const r=num('xRate');if(r)save('settings',{id:'rate',amount:r,at:Date.now()})};
 function render(){
+  if(!$('more').hidden)moreList();
   const open=data.debts.filter(d=>!d.done),exp=data.expenses.filter(e=>month(e.at)===month(Date.now()));
   const cashDebts=open.filter(d=>d.wallet!=='no');
   const balance=sum(data.income)-sum(data.expenses)-sum(cashDebts.filter(d=>d.dir==='owed'))+sum(cashDebts.filter(d=>d.dir==='owe'));
